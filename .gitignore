@@ -1,3 +1,4 @@
 .env
 
 /lesson-1.sqlite*
+/lesson-2.sqlite*
