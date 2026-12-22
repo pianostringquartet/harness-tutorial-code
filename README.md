@@ -14,3 +14,15 @@ node --env-file=.env lesson-1.mts
 ```
 
 Type a message at the `you>` prompt. Each request includes only the message you just typed. Press Ctrl+C to exit.
+
+## [Lesson 2 · Conversation history and telemetry](https://chrisclampitt.work/ai-harness-from-first-principles/lesson-2/)
+
+Save [lesson-2.mts](lesson-2.mts) beside your `.env` file. Run it from that directory.
+
+```sh
+node --env-file=.env lesson-2.mts
+```
+
+The harness saves one conversation and its event log in `lesson-2.sqlite`. Start it again in the same directory to continue the conversation. Each request sends the saved messages to the model. Keep the database private.
+
+Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md) and [Lesson 2](lesson-2.md).
