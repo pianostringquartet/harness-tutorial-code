@@ -5,19 +5,19 @@ Goals:
 * Have the harness ‘remember conversation history’
 * Introduce basic telemetry for better debugging
 
-**Table of contents**
+Table of contents
 
 - [Overview](#lesson-2-conversation-history-and-telemetry)
 - [Conversation history](#have-the-harness-remember-conversation-history)
-- [The messages table](#the-messages-table)
+- [The conversation_history table](#the-conversation_history-table)
 - [Save and load messages](#saving-and-loading-conversation-history)
 - [Saving and sending](#a-distributed-systems-side-tour)
 - [Prepare a model call](#sending-the-conversation-history-with-preparesinglemodelcall)
 - [Try it out](#try-it-out)
 - [Basic telemetry](#basic-telemetry-for-better-debugging)
-- [Relate events by ID](#telemetry-101-relating-events-by-id)
+- [Relate events by id](#telemetry-101-relating-events-by-id)
 - [The logs table](#the-logs-table)
-- [Return the message ID](#returning-the-message-id-from-savemessage)
+- [Return the message id](#returning-the-message-id-from-savemessage)
 - [Record an event](#recording-a-telemetry-event-with-logevent)
 - [Log responses and failures](#logging-responses-and-failures-in-handlemodelcallresult)
 - [The harness loop](#putting-it-all-together)
@@ -41,9 +41,9 @@ you> What's my favorite number?
 
 Our current harness does not include earlier messages in our model call. Let’s fix our harness’s amnesia.
 
-### The messages table
+### The conversation_history table
 
-Let’s add a local SQLite database with a `messages` table for conversation history. For now, we’ll assume a single conversation.
+Let’s add a local SQLite database with a table called `conversation_history`. Each row is a user message or an assistant message. For now, we’ll assume a single conversation.
 
 ### Saving and loading conversation history
 
@@ -56,24 +56,24 @@ type Message = {
   content: string;
 };
 
-// Write to our conversation history database.
+// Save a message to conversation_history.
 function saveMessage(
   role: Message["role"],
   content: string
 ) {
   database.prepare(
-    "INSERT INTO messages (role, content) VALUES (?, ?)"
+    "INSERT INTO conversation_history (role, content) VALUES (?, ?)"
   ).run(role, content);
 }
 
 // Retrieve our conversation history
 function loadConversationHistory(): Message[] {
   return database.prepare(
-    "SELECT role, content FROM messages ORDER BY id"
+    "SELECT role, content FROM conversation_history ORDER BY id"
   ).all() as Message[];
 }
 
-// Main harness loop is responsible for writing to and retrieving from messages database
+// The main loop saves and loads conversation history.
 async function main() {
   while (true) {
     const userInput = await gateway.receive();
@@ -173,7 +173,7 @@ you> My favorite number is 847.
 assistant> Got it!
 ```
 
-Now exit the harness (`Ctrl+C`) and start it again from the same directory. Our messages are saved in `lesson-2.sqlite`.
+Now exit the harness (`Ctrl+C`) and start it again from the same directory. Our messages are saved in `lesson-2.sqlite3`.
 
 ```text
 you> What's my favorite number?
@@ -219,7 +219,7 @@ Suppose we had logged:
 
 Now we know where the failure occurred. Our harness received an HTTP 200, but couldn’t parse the response body as JSON.
 
-### Telemetry 101: relating events by ID
+### Telemetry 101: relating events by id
 
 One way to collect telemetry is to log a system’s *events*.
 
@@ -231,21 +231,22 @@ For each event, we at least want to know
 
 Right now, each model call starts with a user message. A failed request is always the failure of a request made in response to a specific message. The same goes for a failure to parse JSON.
 
-So, we’ll give each message a unique ID and attach the **user message ID** to every event we record while processing that message.
+So, we’ll give each message a unique id and attach the user message id to every event we record while processing that message.
 
-Where do we get this ID? Since we’re already saving messages in a table, let’s use the ID of the inserted row.
+Where do we get this id? Let’s use the id of the row we just inserted into `conversation_history`.
 
-Suppose our conversation history is:
+Suppose we have these rows in `conversation_history`.
 
-| **id** | **role** | **content** |
-|:---:|:---:|:---:|
-| 1 | user | Hello! |
-| 2 | assistant | Hi there! |
-| 3 | user | What's the capital of France? |
-| 4 | user | What's the capital of France? |
-| 5 | assistant | Paris. |
+```text
+id   role        content
+1    user        Hello!
+2    assistant   Hi there!
+3    user        What's the capital of France?
+4    user        What's the capital of France?
+5    assistant   Paris.
+```
 
-(Every message sent by the user gets its own unique ID, even if it’s a “duplicate” message.)
+(Every message sent by the user gets its own unique id, even if it’s a “duplicate” message.)
 
 Then our telemetry logs could be:
 
@@ -261,15 +262,15 @@ Then our telemetry logs could be:
 10:01:23  model_call_succeeded      user_message_id=4
 ```
 
-See how multiple events share the same user message ID? This is called *correlation*. We can retrieve all the events for message 3 and see why the first request failed, even though the second question was identical.
+See how multiple events share the same user message id? This is called *correlation*. We can retrieve all the events for message 3 and see why the first request failed, even though the second question was identical.
 
 ### The logs table
 
-Let’s add a separate `logs` table to the same database. We can refer back to the user’s message by ID without copying its text into the logs.
+Let’s add a separate `logs` table to the same database. We can refer back to the user’s message by id without copying its text into the logs.
 
-### Returning the message ID from `saveMessage`
+### Returning the message id from `saveMessage`
 
-Could we assign an ID before saving the message? Yes. That would let us refer to it even if the insert failed. For simplicity, we’ll start logging after the insert succeeds and return the ID SQLite gave the message.
+Could we assign an id before saving the message? Yes. That would let us refer to it even if the insert failed. For simplicity, we’ll start logging after the insert succeeds and return the id SQLite gave the message.
 
 ```typescript
 function saveMessage(
@@ -277,7 +278,7 @@ function saveMessage(
   content: string
 ): number {
   const result = database.prepare(
-    "INSERT INTO messages (role, content) VALUES (?, ?)"
+    "INSERT INTO conversation_history (role, content) VALUES (?, ?)"
   ).run(role, content);
 
   return Number(result.lastInsertRowid);
@@ -406,7 +407,7 @@ async function main() {
 }
 ```
 
-To see what happened to message 3 in our example, we can run this query in `lesson-2.sqlite`. Try it with the ID of a user message from your own `messages` table.
+To see what happened to message 3 in our example, we can run this query in `lesson-2.sqlite3`. Try it with the id of a user message from your own `conversation_history` table.
 
 ```sql
 SELECT timestamp, event, details

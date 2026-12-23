@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { DatabaseSync } from "node:sqlite";
 
@@ -8,23 +9,28 @@ if (!apiKey) {
   process.exit(1);
 }
 
-const database = new DatabaseSync("lesson-3.sqlite");
+const database = new DatabaseSync("lesson-3.sqlite3");
+database.exec("BEGIN IMMEDIATE");
+const firstStart = !database.prepare(
+  "SELECT 1 FROM sqlite_schema WHERE name = 'conversation_history'"
+).get();
 database.exec(`
-  CREATE TABLE IF NOT EXISTS messages (
+  CREATE TABLE IF NOT EXISTS conversation_history (
     id INTEGER PRIMARY KEY,
     timestamp TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
-    content TEXT NOT NULL
+    item TEXT NOT NULL
   );
 
   CREATE TABLE IF NOT EXISTS logs (
     id INTEGER PRIMARY KEY,
     timestamp TEXT NOT NULL,
-    user_message_id INTEGER NOT NULL REFERENCES messages(id),
+    user_message_id INTEGER NOT NULL REFERENCES conversation_history(id),
     event TEXT NOT NULL,
     details TEXT
   );
 `);
+if (firstStart && existsSync("lesson-3.sqlite")) importPreviousHistory();
+database.exec("COMMIT");
 
 const cli = createInterface({ input: process.stdin, output: process.stdout });
 
@@ -42,26 +48,24 @@ const gateway = {
   }
 };
 
-type Message = {
-  role: "user" | "assistant";
-  content: string;
-};
+function saveMessage(role: "user" | "assistant", content: string): number {
+  return saveHistoryItems([{ role, content }]);
+}
 
-function saveMessage(
-  role: Message["role"],
-  content: string
-): number {
-  const result = database.prepare(
-    "INSERT INTO messages (role, content) VALUES (?, ?)"
-  ).run(role, content);
-
+// One row per item. One INSERT keeps the tool request and result together.
+function saveHistoryItems(items: unknown[], timestamp: string | null = null): number {
+  const result = database.prepare(`
+    INSERT INTO conversation_history (item, timestamp)
+    SELECT value, COALESCE(?, CURRENT_TIMESTAMP) FROM json_each(?) ORDER BY key
+  `).run(timestamp, JSON.stringify(items));
   return Number(result.lastInsertRowid);
 }
 
-function loadConversationHistory(): Message[] {
-  return database.prepare(
-    "SELECT role, content FROM messages ORDER BY id"
-  ).all() as Message[];
+function loadConversationHistory(): unknown[] {
+  const rows = database.prepare(
+    "SELECT item FROM conversation_history ORDER BY id"
+  ).all();
+  return rows.map(row => JSON.parse(String(row.item)));
 }
 
 function logEvent(
@@ -112,7 +116,7 @@ function makeModelCall(
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      instructions: "For current-time questions, use a fresh clock reading. If you already received one this turn, answer with it.",
+      instructions: "Check the clock once for each request for the current time. For a previous reading, use the saved tool result.",
       parallel_tool_calls: false,
       ...modelCall
     }),
@@ -290,15 +294,13 @@ async function run(userMessageId: number): Promise<ModelCallResult> {
     output: userLocalTime
   };
 
+  saveHistoryItems([...firstModelResponse.output, toolResult]);
+
   const secondModelCall = {
     model,
     tools: toolDefinitions,
     tool_choice: "none",
-    input: [
-      ...conversationHistory,
-      ...firstModelResponse.output,
-      toolResult
-    ]
+    input: loadConversationHistory()
   };
 
   const secondModelResponse = await callModel(secondModelCall);
@@ -321,6 +323,42 @@ async function main() {
     }
 
     gateway.send(result);
+  }
+}
+
+// Copy an earlier download's conversation once. Keep the original file intact.
+function importPreviousHistory() {
+  const previous = new DatabaseSync("lesson-3.sqlite", { readOnly: true });
+  try {
+    previous.exec("BEGIN");
+    const hadTools = previous.prepare(
+      "SELECT 1 FROM sqlite_schema WHERE name = 'tool_exchanges'"
+    ).get();
+    const tools = hadTools
+      ? previous.prepare("SELECT items FROM tool_exchanges WHERE user_message_id = ?")
+      : null;
+    const historyIds = new Map<number, number>();
+    for (const row of previous.prepare("SELECT * FROM messages ORDER BY id").all()) {
+      const { role, content, timestamp } = row;
+      const id = saveHistoryItems([{ role, content }], String(timestamp));
+      historyIds.set(Number(row.id), id);
+      const exchange = tools?.get(row.id);
+      if (exchange) {
+        const items: unknown = JSON.parse(String(exchange.items));
+        if (!Array.isArray(items)) throw new Error("Invalid tool exchange.");
+        saveHistoryItems(items, String(timestamp));
+      }
+    }
+    const log = database.prepare(
+      "INSERT INTO logs (id, timestamp, user_message_id, event, details) VALUES (?, ?, ?, ?, ?)"
+    );
+    for (const row of previous.prepare("SELECT * FROM logs").all()) {
+      const id = historyIds.get(Number(row.user_message_id));
+      if (id === undefined) throw new Error("Missing user message for log entry.");
+      log.run(row.id, row.timestamp, id, row.event, row.details);
+    }
+  } finally {
+    previous.close();
   }
 }
 
