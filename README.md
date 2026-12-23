@@ -57,4 +57,14 @@ node --env-file=.env lesson-5.mts
 
 Ask “What time is it?” When you see `tool_requested`, type `/steer Actually, give me the time in 24-hour format.` Compare the `run_id` values with a second try without `/steer`. Use one CLI at a time and keep `lesson-5.sqlite3` private.
 
-Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md), [Lesson 3](lesson-3.md), [Lesson 4](lesson-4.md) and [Lesson 5](lesson-5.md).
+## [Lesson 6 · Can I keep talking to the agent while it searches?](lesson-6.md)
+
+Save [lesson-6.mts](lesson-6.mts) beside your `.env` file. Keep `OPENAI_API_KEY` in that file and add `GEMINI_API_KEY` for Google Search grounding.
+
+```sh
+node --env-file=.env lesson-6.mts
+```
+
+Paste the three questions from [the exercise](lesson-6.md#try-it-out) together. Follow each search’s `call_id` from `tool_requested` to `search_result_queued` and the new run that answers it. Use one CLI at a time and keep `lesson-6.sqlite3` private.
+
+Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md), [Lesson 3](lesson-3.md), [Lesson 4](lesson-4.md), [Lesson 5](lesson-5.md) and [Lesson 6](lesson-6.md).
