@@ -25,4 +25,14 @@ node --env-file=.env lesson-2.mts
 
 The harness saves one conversation and its event log in `lesson-2.sqlite`. Start it again in the same directory to continue the conversation. Each request sends the saved messages to the model. Keep the database private.
 
-Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md) and [Lesson 2](lesson-2.md).
+## [Lesson 3 · How does the model act in the world?](lesson-3.md)
+
+Save [lesson-3.mts](lesson-3.mts) beside your `.env` file.
+
+```sh
+node --env-file=.env lesson-3.mts
+```
+
+Ask “What time is it?” twice. The terminal shows the model calls and tool events for each run. As in Lesson 2, keep the local database (`lesson-3.sqlite`) private.
+
+Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md) and [Lesson 3](lesson-3.md).
