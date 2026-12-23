@@ -6,7 +6,7 @@ A model can generate the new contents of a file. But how does a coding agent act
 
 The model requests to use a *tool* and our harness executes the tool and hands back the result.
 
-[Tools](#tools) · [Runs and telemetry](#runs-and-telemetry) · [Try it out](#try-it-out)
+[Tools](#tools) · [Conversation history](#saving-the-tool-request-and-result) · [Runs and telemetry](#runs-and-telemetry) · [Try it out](#try-it-out)
 
 ## Tools
 
@@ -56,9 +56,17 @@ We’ll update `handleModelCallResult` to look for tool requests as well as assi
 
 It’s the responsibility of our harness to actually call the tool.
 
+## Saving the tool request and result
+
 Suppose I ask, “Check the time, but just say ‘Done’.” If we only save my message and the model’s “Done”, how can the model tell me afterwards what time the clock showed?
 
-Let’s save the model’s tool request and the tool result together in conversation history. Then we’ll send the result to the model in a second, separate model call. Here, `toolRequest` is the request above.
+In Lesson 2, each row in `conversation_history` was a user or assistant message. Let’s give the tool request and its result a row each, too.
+
+A message has a `role` and `content`. A tool request has a `name` and `arguments`. A tool result has an `output`. How do we store all three in the same table?
+
+Let’s save each item as JSON in a column called `item`.
+
+Here, `toolRequest` is the request above. We save the model’s output and our tool result together, then load the history for the second model call.
 
 ```typescript
 const userLocalTime = getUserLocalTime(); // "3:12 PM"
@@ -69,19 +77,29 @@ const toolResult = {
   output: userLocalTime
 };
 
-const toolExchange = [...firstModelResponse.output, toolResult];
-saveToolExchange(userMessageId, toolExchange);
+saveHistoryItems([...firstModelResponse.output, toolResult]);
 
 const secondModelCall = {
   model,
   tools: toolDefinitions,
-  input: [...conversationHistory, ...toolExchange]
+  tool_choice: "none",
+  input: loadConversationHistory()
 };
 ```
 
-When we load conversation history again, we put the tool request and its result right after the user message that prompted them, before the assistant’s reply.
+Here’s what’s in `conversation_history` after we save the model’s final response.
 
-(We send the same `tools` list both times. Keeping the definitions and their order stable can help with prompt caching.)
+```text
+id   item
+1    {"role":"user","content":"Check the time, but just say ‘Done’."}
+2    {"type":"function_call","name":"getUserLocalTime","arguments":"{}","call_id":"call_1"}
+3    {"type":"function_call_output","call_id":"call_1","output":"3:12 PM"}
+4    {"role":"assistant","content":"Done"}
+```
+
+Notice that the second model call included rows 1 through 3. If I ask what time the clock showed, the answer is still there in row 3.
+
+(We send the same `tools` list both times. Keeping the definitions and their order stable can help with prompt caching. `tool_choice: "none"` keeps the model from asking for another tool on the second call.)
 
 ## Runs and telemetry
 
@@ -115,12 +133,14 @@ All four events share a `run_id`. The two events for the clock also share a `cal
 
 ## Try it out
 
+Save [`lesson-3.mts`](./lesson-3.mts) alongside your `.env` file. Start the harness with `node --env-file=.env lesson-3.mts`.
+
 Ask the harness in the CLI, “What time is it?” Compare the answer with your clock.
 
 Can you find both model calls under the same `run_id`? Which two events share a `call_id`?
 
 Ask the same question again. Did you get a new `run_id`?
 
-Now try “Check the time, but just say ‘Done’.” Then ask “What time did the clock show? Don’t check again.”
+Now try “Check the time, but just say ‘Done’.” Restart the harness in the same directory so it loads the history from `lesson-3.sqlite3`. Then ask “What time did the clock show? Don’t check again.”
 
 Can the model answer without another `tool_requested` event?
