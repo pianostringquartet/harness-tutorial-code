@@ -17,6 +17,11 @@ database.exec(`
     content TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS tool_exchanges (
+    user_message_id INTEGER PRIMARY KEY REFERENCES messages(id),
+    items TEXT NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS logs (
     id INTEGER PRIMARY KEY,
     timestamp TEXT NOT NULL,
@@ -58,10 +63,29 @@ function saveMessage(
   return Number(result.lastInsertRowid);
 }
 
-function loadConversationHistory(): Message[] {
-  return database.prepare(
-    "SELECT role, content FROM messages ORDER BY id"
-  ).all() as Message[];
+function saveToolExchange(userMessageId: number, items: unknown[]) {
+  database.prepare(
+    "INSERT INTO tool_exchanges (user_message_id, items) VALUES (?, ?)"
+  ).run(userMessageId, JSON.stringify(items));
+}
+
+function loadConversationHistory(): unknown[] {
+  const rows = database.prepare(`
+    SELECT role, content, items FROM messages
+    LEFT JOIN tool_exchanges ON tool_exchanges.user_message_id = messages.id
+    ORDER BY messages.id
+  `).all();
+
+  const history: unknown[] = [];
+  for (const { role, content, items } of rows) {
+    history.push({ role, content });
+    if (typeof items === "string") {
+      const exchange: unknown = JSON.parse(items);
+      if (!Array.isArray(exchange)) throw new Error("Invalid tool exchange.");
+      history.push(...exchange);
+    }
+  }
+  return history;
 }
 
 function logEvent(
@@ -112,7 +136,7 @@ function makeModelCall(
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      instructions: "For current-time questions, use a fresh clock reading. If you already received one this turn, answer with it.",
+      instructions: "Check the clock once for each request for the current time. For a previous reading, use the saved tool result.",
       parallel_tool_calls: false,
       ...modelCall
     }),
@@ -290,15 +314,14 @@ async function run(userMessageId: number): Promise<ModelCallResult> {
     output: userLocalTime
   };
 
+  const toolExchange = [...firstModelResponse.output, toolResult];
+  saveToolExchange(userMessageId, toolExchange);
+
   const secondModelCall = {
     model,
     tools: toolDefinitions,
     tool_choice: "none",
-    input: [
-      ...conversationHistory,
-      ...firstModelResponse.output,
-      toolResult
-    ]
+    input: [...conversationHistory, ...toolExchange]
   };
 
   const secondModelResponse = await callModel(secondModelCall);

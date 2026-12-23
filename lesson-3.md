@@ -56,7 +56,9 @@ We’ll update `handleModelCallResult` to look for tool requests as well as assi
 
 It’s the responsibility of our harness to actually call the tool.
 
-Once the tool returns, the harness sends the result to the model in a second, separate model call. Here, `toolRequest` is the request above.
+Suppose I ask, “Check the time, but just say ‘Done’.” If we only save my message and the model’s “Done”, how can the model tell me afterwards what time the clock showed?
+
+Let’s save the model’s tool request and the tool result together in conversation history. Then we’ll send the result to the model in a second, separate model call. Here, `toolRequest` is the request above.
 
 ```typescript
 const userLocalTime = getUserLocalTime(); // "3:12 PM"
@@ -67,18 +69,17 @@ const toolResult = {
   output: userLocalTime
 };
 
+const toolExchange = [...firstModelResponse.output, toolResult];
+saveToolExchange(userMessageId, toolExchange);
+
 const secondModelCall = {
   model,
   tools: toolDefinitions,
-  input: [
-    ...conversationHistory,
-    ...firstModelResponse.output,
-    toolResult
-  ]
+  input: [...conversationHistory, ...toolExchange]
 };
 ```
 
-We send the conversation history again, followed by the model’s output and our tool result.
+When we load conversation history again, we put the tool request and its result right after the user message that prompted them, before the assistant’s reply.
 
 (We send the same `tools` list both times. Keeping the definitions and their order stable can help with prompt caching.)
 
@@ -119,3 +120,7 @@ Ask the harness in the CLI, “What time is it?” Compare the answer with your 
 Can you find both model calls under the same `run_id`? Which two events share a `call_id`?
 
 Ask the same question again. Did you get a new `run_id`?
+
+Now try “Check the time, but just say ‘Done’.” Then ask “What time did the clock show? Don’t check again.”
+
+Can the model answer without another `tool_requested` event?
