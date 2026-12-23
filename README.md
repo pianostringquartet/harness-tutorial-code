@@ -47,4 +47,14 @@ node --env-file=.env lesson-4.mts
 
 Ask “What time is it?” While the clock tool waits five seconds, send “What time will it be an hour after that?” The harness saves the second message immediately and waits for the first run to finish before processing it. Use one CLI at a time and keep `lesson-4.sqlite3` private.
 
-Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md), [Lesson 3](lesson-3.md) and [Lesson 4](lesson-4.md).
+## [Lesson 5 · Can I change my mind while the agent is working?](lesson-5.md)
+
+Save [lesson-5.mts](lesson-5.mts) beside your `.env` file.
+
+```sh
+node --env-file=.env lesson-5.mts
+```
+
+Ask “What time is it?” When you see `tool_requested`, type `/steer Actually, give me the time in 24-hour format.` Compare the `run_id` values with a second try without `/steer`. Use one CLI at a time and keep `lesson-5.sqlite3` private.
+
+Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md), [Lesson 3](lesson-3.md), [Lesson 4](lesson-4.md) and [Lesson 5](lesson-5.md).
