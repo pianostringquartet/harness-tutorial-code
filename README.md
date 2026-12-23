@@ -37,4 +37,14 @@ Ask “What time is it?” twice. The terminal shows the model calls and tool ev
 
 If you used an earlier download, each lesson copies its own history and logs from the old `.sqlite` file on first start. The original file stays intact.
 
-Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md) and [Lesson 3](lesson-3.md).
+## [Lesson 4 · What happens if Message B comes in while we’re still processing Message A?](lesson-4.md)
+
+Save [lesson-4.mts](lesson-4.mts) beside your `.env` file.
+
+```sh
+node --env-file=.env lesson-4.mts
+```
+
+Ask “What time is it?” While the clock tool waits five seconds, send “What time will it be an hour after that?” The harness saves the second message immediately and waits for the first run to finish before processing it. Use one CLI at a time and keep `lesson-4.sqlite3` private.
+
+Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md), [Lesson 3](lesson-3.md) and [Lesson 4](lesson-4.md).
