@@ -17,6 +17,8 @@ This repository is the companion code and written lessons for the Harness Guide.
 
 ## Before writing a lesson
 
+Start with Chris’s original lesson prompt and apply his latest edits. If he points to the prompt notes, run `git rev-parse --git-path info/lesson-prompts.md` to locate the private index if it exists. Use only the requested lesson and keep private links and working notes out of published files.
+
 Use these questions for planning. Ask “Could we do this more simply?” as you work through the example. Use only the questions the reader needs. A simple change can go straight from the desired behavior to how it works and a short exercise.
 
 1. What does the user or developer want to accomplish?
@@ -30,15 +32,16 @@ For sequencing, ask “Which assumption might break down?” Use the answer to p
 
 ## Turn the author's notes into a finished lesson
 
-- Start from Chris’s latest draft. Preserve his wording, tone, order and degree of detail as closely as possible. Avoid unsolicited polishing. When he cuts an explanation or simplifies a name, carry that edit through the lesson and leave the cut material out of subsequent revisions.
+- Keep the first draft short. Follow the original prompt’s wording, questions, order and level of detail. Expand a point when Chris asks or when the reader needs it to understand a harness decision or try the example. When he cuts an explanation or simplifies a name, carry that edit through the lesson and leave the cut material out of subsequent revisions.
 - Distinguish editorial structure from authorial wording. Give main topics descriptive Markdown headings, turn explanatory fragments into complete prose paragraphs, and use standalone code blocks for examples. Add only the grammar, punctuation, or connective words needed to make the original thoughts readable.
 - Apply this throughout every section, including the material beneath headings. Use lists only for genuine lists of items. Consolidate nested question-and-answer notes into prose while retaining the author's questions when they serve a teaching purpose.
 - Omit crossed-out text, editorial placeholders, and drafting artifacts. Preserve substantive open design decisions. Keep corrections local and make them clear to Chris.
 - Match the depth to the original lesson plan. A background concept may need only a sentence. In Lesson 7, it’s enough to say that the model can already produce the behavior and that our input elicits it. Show how the harness prepends the system prompt. Skip the detour through conversation history and alternative ways to send the same instructions.
+- Assume the reader can handle routine programming or ask a coding agent to do it. In Lesson 8, explain why we keep a copy of the photo and when the model sees it again. Show the two parts of the message. One sentence in parentheses is enough for Base64. Leave the resizing algorithm in the code.
 - Use plain prose or short lists. Do not use Markdown tables or bold text. Write `id` and `ids` in lowercase in prose. Keep the exact spelling of identifiers in code.
 - Use one Markdown document per lesson. Keep links local to the guide and its repository. Link to the corresponding implementation using a relative path. Omit links to external websites and sources. When introducing a function as a code handle, show the lines readers should recognize. A sentence can explain a routine change to a familiar function.
 - End with a small exercise in the interface the reader already uses. Ask what they can observe or compare. Keep database setup, resets and code edits out of the exercise unless they are the point of the lesson.
-- Read the lesson once with every code block skipped. Can the reader explain the problem, why the change works, who does what and how to see the result? If a step is missing, add it to the prose. Compare the result with the original plan. Cut recaps, extra examples and hypothetical objections that don’t help the reader understand or try the change. Preserve the author’s meaning and phrasing and remove outline fragments and placeholders.
+- Read the lesson once with every code block skipped. Can the reader explain the problem, why the change works, who does what and how to see the result? If a step is missing, add it to the prose. Compare the draft with the original prompt side by side. For each addition, ask what the reader would miss if we cut it. Remove tangents, recaps and unrequested implementation detail. Preserve the author’s meaning and phrasing and remove outline fragments and placeholders.
 
 ## Keep implementation and examples small
 

@@ -77,4 +77,15 @@ node --env-file=.env lesson-7.mts
 
 Ask “I’m trying to wear more color. Should I buy a fifth black sweater?” Try [the rest of the exercise](lesson-7.md#try-it-out) and compare `input_tokens` with `cached_tokens` as the conversation grows. Use one CLI at a time and keep `lesson-7.sqlite3` private.
 
-Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md), [Lesson 3](lesson-3.md), [Lesson 4](lesson-4.md), [Lesson 5](lesson-5.md), [Lesson 6](lesson-6.md) and [Lesson 7](lesson-7.md).
+## [Lesson 8 · Can I show the agent what I’m wearing?](lesson-8.md)
+
+Save [lesson-8.mts](lesson-8.mts) beside your `.env` file and keep [cedar-and-loom/AGENTS.md](cedar-and-loom/AGENTS.md) from Lesson 7. You only need `OPENAI_API_KEY` for this exercise.
+
+```sh
+npm install --no-save --package-lock=false --ignore-scripts sharp@0.35.3
+node --env-file=.env lesson-8.mts
+```
+
+Use `/image` followed by a JPEG or PNG file path, then type your question on the next line. [Try a follow-up](lesson-8.md#try-it-out) and compare the image counts. Keep `lesson-8.sqlite3` private. It contains your photos and conversation.
+
+Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md), [Lesson 3](lesson-3.md), [Lesson 4](lesson-4.md), [Lesson 5](lesson-5.md), [Lesson 6](lesson-6.md), [Lesson 7](lesson-7.md) and [Lesson 8](lesson-8.md).
