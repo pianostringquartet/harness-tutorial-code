@@ -88,4 +88,15 @@ node --env-file=.env lesson-8.mts
 
 Use `/image` followed by a JPEG or PNG file path, then type your question on the next line. [Try a follow-up](lesson-8.md#try-it-out) and compare the image counts. Keep `lesson-8.sqlite3` private. It contains your photos and conversation.
 
-Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md), [Lesson 3](lesson-3.md), [Lesson 4](lesson-4.md), [Lesson 5](lesson-5.md), [Lesson 6](lesson-6.md), [Lesson 7](lesson-7.md) and [Lesson 8](lesson-8.md).
+## [Lesson 9 · How can our agent know about products we’ve never put online?](lesson-9.md)
+
+Save [`lesson-9.mts`](./lesson-9.mts) beside your `.env` file. In the same directory, make a folder called `cedar-and-loom` and save [`AGENTS.md`](./cedar-and-loom/AGENTS.md) and [`catalog.json`](./cedar-and-loom/catalog.json) in it. You only need `OPENAI_API_KEY` for this exercise.
+
+```sh
+npm install --no-save --package-lock=false --ignore-scripts sharp@0.35.3
+node --env-file=.env lesson-9.mts
+```
+
+Ask which anorak folds into its own pouch. Check the query and matching SKUs, then [try a follow-up](lesson-9.md#try-it-out). Use one CLI at a time and keep `lesson-9.sqlite3` private. It contains your photos and conversation.
+
+Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md), [Lesson 3](lesson-3.md), [Lesson 4](lesson-4.md), [Lesson 5](lesson-5.md), [Lesson 6](lesson-6.md), [Lesson 7](lesson-7.md), [Lesson 8](lesson-8.md) and [Lesson 9](lesson-9.md).
