@@ -99,4 +99,18 @@ node --env-file=.env lesson-9.mts
 
 Ask which anorak folds into its own pouch. Check the query and matching SKUs, then [try a follow-up](lesson-9.md#try-it-out). Use one CLI at a time and keep `lesson-9.sqlite3` private. It contains your photos and conversation.
 
-Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md), [Lesson 3](lesson-3.md), [Lesson 4](lesson-4.md), [Lesson 5](lesson-5.md), [Lesson 6](lesson-6.md), [Lesson 7](lesson-7.md), [Lesson 8](lesson-8.md) and [Lesson 9](lesson-9.md).
+## [Lesson 10 · How do I find something when I don’t know what it’s called?](lesson-10.md)
+
+Save [`lesson-10.mts`](./lesson-10.mts) beside your `.env` file. In the same directory, make a folder called `cedar-and-loom` and save [`AGENTS.md`](./cedar-and-loom/AGENTS.md) and [`catalog.json`](./cedar-and-loom/catalog.json) in it. You only need `OPENAI_API_KEY` for this exercise.
+
+Run `--index` once before you start the CLI. This sends the twelve fictional product descriptions, names, colors and materials to OpenAI and saves the embeddings in SQLite.
+
+```sh
+npm install --no-save --package-lock=false --ignore-scripts sharp@0.35.3
+node --env-file=.env lesson-10.mts --index
+node --env-file=.env lesson-10.mts
+```
+
+[Try the two searches](lesson-10.md#try-it-out) and compare the first matching SKU with the agent’s recommendation. Use one CLI at a time and keep `lesson-10.sqlite3` private. It contains your photos and conversation as well as the product embeddings.
+
+Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md), [Lesson 3](lesson-3.md), [Lesson 4](lesson-4.md), [Lesson 5](lesson-5.md), [Lesson 6](lesson-6.md), [Lesson 7](lesson-7.md), [Lesson 8](lesson-8.md), [Lesson 9](lesson-9.md) and [Lesson 10](lesson-10.md).
