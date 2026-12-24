@@ -67,4 +67,14 @@ node --env-file=.env lesson-6.mts
 
 Paste the three questions from [the exercise](lesson-6.md#try-it-out) together. Follow each search’s `call_id` from `tool_requested` to `search_result_queued` and the new run that answers it. Use one CLI at a time and keep `lesson-6.sqlite3` private.
 
-Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md), [Lesson 3](lesson-3.md), [Lesson 4](lesson-4.md), [Lesson 5](lesson-5.md) and [Lesson 6](lesson-6.md).
+## [Lesson 7 · How do we give our agent a personality?](lesson-7.md)
+
+Save [lesson-7.mts](lesson-7.mts) beside your `.env` file. In the same directory, create a folder called `cedar-and-loom` and save [AGENTS.md](cedar-and-loom/AGENTS.md) in it. You only need `GEMINI_API_KEY` if you use the search tool.
+
+```sh
+node --env-file=.env lesson-7.mts
+```
+
+Ask “I’m trying to wear more color. Should I buy a fifth black sweater?” Try [the rest of the exercise](lesson-7.md#try-it-out) and compare `input_tokens` with `cached_tokens` as the conversation grows. Use one CLI at a time and keep `lesson-7.sqlite3` private.
+
+Read the walkthroughs here on GitHub in [Lesson 1](lesson-1.md), [Lesson 2](lesson-2.md), [Lesson 3](lesson-3.md), [Lesson 4](lesson-4.md), [Lesson 5](lesson-5.md), [Lesson 6](lesson-6.md) and [Lesson 7](lesson-7.md).
